@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tutorial</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app" ref="{{ rootRef }}" style="height: 100vh; overflow: hidden">
+<div inert="inert" aria-hidden="true" style="height: 100%"><dc-import name="Label" mode="still" open="{{ open }}" hint-size="100%,100%"></dc-import></div>
+<div aria-hidden="true" style="position: absolute; left: {{ sx }}px; top: {{ sy }}px; width: {{ sw }}px; height: {{ sh }}px; border-radius: 18px; box-shadow: 0 0 0 4px #9adcf8, 0 0 0 4000px rgba(5, 7, 13, .8); transition: left .3s, top .3s, width .3s, height .3s"></div>
+<div role="dialog" aria-label="Tutorial" class="card" style="position: absolute; left: 50%; top: {{ cardY }}px; margin-left: -170px; width: 340px; background: #14284f; box-shadow: 0 0 0 2px #2c4676; transition: top .3s">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div style="background: #f2602a; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><img src="./art/court.svg" alt="" style="position: absolute; left: -20px; top: 0; width: 340px; height: 170px"><svg viewBox="0 0 300 170" aria-hidden="true" style="position: absolute; inset: 0"><g fill="#fff7ec" stroke="#05070d" stroke-width="1.500"><circle cx="14" cy="104" r="4.500" style="animation: dot 3s infinite 0.00s"></circle><circle cx="40" cy="78" r="4.500" style="animation: dot 3s infinite 0.11s"></circle><circle cx="68" cy="57" r="4.500" style="animation: dot 3s infinite 0.22s"></circle><circle cx="98" cy="42" r="4.500" style="animation: dot 3s infinite 0.33s"></circle><circle cx="130" cy="33" r="4.500" style="animation: dot 3s infinite 0.44s"></circle><circle cx="162" cy="29" r="4.500" style="animation: dot 3s infinite 0.55s"></circle></g></svg><img src="./ball.svg" alt="" style="position: absolute; left: 184px; top: 8px; width: 50px; animation: fly 3s infinite ease-out"></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Teach the AI to see</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Every ball you tap helps it follow our matches.</p></div>
+</sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #f2602a; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><img src="./ball.svg" alt="" style="position: absolute; left: 64px; top: 30px; width: 100px"><span style="position: absolute; left: 50px; top: 16px; width: 128px; height: 128px; border: 6px solid #9adcf8; box-shadow: 0 0 0 3px #05070d, inset 0 0 0 3px #05070d; border-radius: 50%; animation: snap 2.8s infinite"></span><img src="./art/hand.svg" alt="" style="position: absolute; left: 104px; top: 72px; width: 166px; animation: tap 2.8s infinite ease-in-out"></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Tap the ball</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Tap the middle of the ball.</p></div>
+</sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #e3a94c; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><div style="position: absolute; left: 73px; top: 8px; width: 154px; height: 154px; border-radius: 50%; overflow: hidden; background: #14284f; border: 7px solid #05070d; animation: open 3.4s infinite"><div style="position: absolute; inset: 0; animation: slide 3.4s infinite ease-in-out"><img src="./art/court.svg" alt="" style="position: absolute; left: -230px; top: -40px; width: 640px; max-width: none"><img src="./ball.svg" alt="" style="position: absolute; left: 38px; top: 38px; width: 64px"></div><svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 18px; top: 18px; width: 104px; height: 104px; "><path d="M50 4V38M50 62V96M4 50H38M62 50H96" fill="none" stroke="#05070d" stroke-width="9" stroke-linecap="round"></path><path d="M50 4V38M50 62V96M4 50H38M62 50H96" fill="none" stroke="#9adcf8" stroke-width="4.500" stroke-linecap="round"></path></svg></div></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Zoom in, get it perfect</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Drag to line up the crosshair, then confirm.</p></div>
+</sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #f2602a; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><img src="./art/streak.svg" alt="" style="position: absolute; left: 40px; top: 35px; width: 220px; transform: rotate(-10deg)"><svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 98px; top: 33px; width: 104px; height: 104px; animation: slide 3s infinite ease-in-out"><path d="M50 4V38M50 62V96M4 50H38M62 50H96" fill="none" stroke="#05070d" stroke-width="9" stroke-linecap="round"></path><path d="M50 4V38M50 62V96M4 50H38M62 50H96" fill="none" stroke="#9adcf8" stroke-width="4.500" stroke-linecap="round"></path></svg></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Blurry ball?</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Tap the middle of the blur.</p></div>
+</sc-if>
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #f2602a; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><img src="./art/court.svg" alt="" style="position: absolute; left: -170px; top: -90px; width: 640px; max-width: none"><img src="./ball.svg" alt="" style="position: absolute; left: 62px; top: 56px; width: 34px; animation: hide 3.2s infinite ease-out"><img src="./art/player.svg" alt="" style="position: absolute; left: 38px; top: 6px; height: 158px"><span style="position: absolute; left: 166px; top: 62px; background: #05070d; color: #fff7ec; font-weight: 600; font-size: 16px; padding: 10px 14px; border-radius: 11px 8px 12px 8px; animation: pulse 3.2s infinite">Can't see it</span></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Can't see it?</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Hidden or out of the picture? Press Can't see it. Never guess.</p></div>
+</sc-if>
+<sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #14284f; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><img src="./art/courts.svg" alt="" style="position: absolute; left: -20px; top: 0; width: 340px; height: 170px"><img src="./ball.svg" alt="" style="position: absolute; left: 60px; top: 10px; width: 50px; border-radius: 50%; box-shadow: 0 0 0 6px #fff7ec; animation: glow 2.6s infinite"><img src="./ball.svg" alt="" style="position: absolute; left: 248px; top: 66px; width: 20px; opacity: .45"></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Our court only</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Ignore balls on other courts or in someone's hands off court.</p></div>
+</sc-if>
+<sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
+<div style="background: #e3a94c; height: 170px; overflow: hidden; display: flex; justify-content: center; border-radius: 18px 12px 0 0"><div style="position: relative; width: 300px; height: 170px; flex: none"><svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 75px; top: 10px; width: 150px; height: 150px; transform: rotate(-90deg)"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff7ec" stroke-width="12"></circle><circle cx="50" cy="50" r="42" fill="none" stroke="#05070d" stroke-width="12" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="13" style="animation: fill 3.4s infinite ease-out"></circle></svg><strong style="position: absolute; left: 0; right: 0; top: 65px; text-align: center; font-size: 34px; line-height: 40px; font-weight: 700; color: #05070d">95%</strong></div></div>
+<div style="padding: 18px 22px 0; min-height: 126px"><h2 style="font-size: 29px">Accuracy wins</h2><p style="margin-top: 8px; color: #fff7ec; line-height: 1.35">Some pictures are secret checks. Stay at 95% or higher.</p></div>
+</sc-if>
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 16px">
+<button class="b line" onClick="{{ back }}" style="visibility: {{ backVis }}; min-height: 48px">Back</button>
+<div role="img" aria-label="{{ progress }}" style="display: flex; gap: 7px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="7"><span style="width: {{ d.w }}px; height: 9px; border-radius: 5px; background: {{ d.bg }}"></span></sc-for></div>
+<button class="b go" onClick="{{ next }}" style="min-height: 48px">Next</button>
+</div>
+<sc-if value="{{ skippable }}" hint-placeholder-val="{{ false }}"><button class="b" onClick="{{ done }}" style="width: 100%; background: transparent; margin: -8px 0 6px; color: #aebcd8">Skip</button></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"int","default":1,"min":1,"max":7},"replay":{"editor":"boolean","default":false},"onDone":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { i: Math.max(0, (+this.props.step || 1) - 1), box: null, w: 390, h: 844 };
+  rootRef = (el) => { this.root = el; };
+  componentDidMount() {
+    this.on = () => this.measure();
+    window.addEventListener('resize', this.on);
+    this.on(); this.t = [120, 500, 1200].map((ms) => setTimeout(this.on, ms));
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.on); this.t.forEach(clearTimeout); }
+  /* the spotlight follows the real buttons, wherever this screen size puts them */
+  measure() {
+    if (!this.root) return;
+    const spot = ['picture', 'picture', 'lens', 'lens', 'cant', 'picture', 'accuracy'][this.state.i];
+    let el = this.root.querySelector('[data-spot="' + spot + '"]');
+    if (spot === 'lens' && el && el.querySelector('.lens')) el = el.querySelector('.lens');
+    const r = this.root.getBoundingClientRect(), b = el && el.getBoundingClientRect();
+    this.setState({ w: r.width, h: r.height, box: b && b.width ? { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height } : null });
+  }
+  go(i) { this.setState({ i }); setTimeout(() => this.measure(), 40); }
+  done() { if (this.props.onDone) this.props.onDone(); else this.go(0); }
+  renderVals() {
+    const { i, box, w, h } = this.state, b = box || { x: w / 2, y: 0, w: 0, h: 0 }, H = this.props.replay ? 420 : 376, pad = 5;
+    const under = b.y + b.h + 20, over = b.y - H - 20;
+    const cardY = Math.max(8, Math.min(h - H - 8, under + H < h ? under + Math.min(60, (h - under - H) / 3) : over > 0 ? over : b.y + b.h / 2 > h / 2 ? 8 : h - H - 8));
+    const v = { rootRef: this.rootRef, open: i === 2 || i === 3, sx: b.x - pad, sy: Math.max(4, b.y - pad), sw: b.w + pad * 2, sh: b.h + pad * 2, cardY,
+      backVis: i ? 'visible' : 'hidden', back: () => this.go(Math.max(0, i - 1)), next: () => (i < 6 ? this.go(i + 1) : this.done()), done: () => this.done(),
+      skippable: !!this.props.replay, progress: 'Step ' + (i + 1) + ' of 7', dots: [0, 1, 2, 3, 4, 5, 6].map((n) => ({ w: n === i ? 20 : 9, bg: n === i ? '#e3a94c' : '#5b77aa' })) };
+    for (let n = 0; n < 7; n++) v['s' + n] = n === i;
+    return v;
+  }
+}
+</script>
+</body>
+</html>

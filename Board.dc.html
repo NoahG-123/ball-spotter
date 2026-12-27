@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app page">
+<div class="wrap">
+<header style="display: flex; align-items: center; gap: 4px; min-height: 52px"><button class="ico" onClick="{{ back }}" aria-label="Back" style="margin-left: -12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 5.500 4 12l6.800 6.400M4.500 12c5-.4 10-.4 15.500.1"></path></svg></button><h1 style="font-size: 32px">Leaderboard</h1></header>
+<section aria-label="Team progress" class="on-colour" style="background: #f2602a; border-radius: 24px 16px 26px 15px; padding: 20px 22px 22px; margin: 12px 0 18px; position: relative; overflow: hidden">
+<img src="./ball.svg" alt="" style="position: absolute; right: -26px; top: -30px; width: 150px">
+<p style="font-weight: 600">Our team</p>
+<p class="num" style="font-size: 44px; line-height: 1.1; font-weight: 700">{{ done }}</p>
+<p style="font-weight: 500">of {{ goal }} frames</p>
+<div role="progressbar" aria-label="Team frames" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" style="height: 20px; margin-top: 14px; border-radius: 10px 7px 11px 7px; background: #fff7ec; border: 3px solid #05070d; overflow: hidden; position: relative"><div style="height: 100%; width: {{ pct }}%; background: #14284f"></div></div>
+</section>
+<div role="group" aria-label="Time range" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #0b1730; padding: 5px; border-radius: 18px 14px 19px 13px">
+<button class="b" onClick="{{ pickWeek }}" aria-pressed="{{ isWeek }}" style="min-height: 46px; background: {{ weekBg }}">This week</button>
+<button class="b" onClick="{{ pickAll }}" aria-pressed="{{ isAll }}" style="min-height: 46px; background: {{ allBg }}">All time</button>
+</div>
+<table class="t num" style="margin-top: 10px">
+<thead><tr><th scope="col" style="width: 9%; text-align: left">#</th><th scope="col" style="width: 33%; text-align: left">Player</th><th scope="col" style="width: 15%">Points</th><th scope="col" style="width: 15%">Frames</th><th scope="col" style="width: 16%">Accuracy</th><th scope="col" style="width: 12%">Days</th></tr></thead>
+<tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="5"><tr><td style="text-align: left; font-weight: 600; background: {{ r.bg }}; border-radius: 12px 0 0 10px">{{ r.rank }}</td><th scope="row" style="text-align: left; background: {{ r.bg }}; font-weight: {{ r.weight }}"><span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; flex: none; border-radius: 50% 44% 52% 46%; background: {{ r.color }}"></span><span style="min-width: 0; overflow-wrap: anywhere; line-height: 1.15">{{ r.name }}</span></span></th><td style="font-weight: 700; background: {{ r.bg }}">{{ r.points }}</td><td style="background: {{ r.bg }}">{{ r.accepted }}</td><td style="background: {{ r.bg }}">{{ r.acc }}</td><td style="background: {{ r.bg }}; border-radius: 0 10px 12px 0">{{ r.streak }}</td></tr></sc-for></tbody>
+</table>
+<p role="status" style="color: #e3a94c; font-weight: 500; margin-top: 12px">{{ msg }}</p>
+<p style="color: #aebcd8; margin-top: 10px; font-size: 15px">Points come only from accepted frames, so rushing doesn't help. Every full 100 frames at 98% or better adds 10. You join the ranking at 20 accepted frames.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"me":{"editor":null},"go":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { range: 'week', data: null, msg: '' };
+  componentDidMount() { this.load('week'); }
+  async load(range) {
+    this.setState({ range, msg: '' });
+    try { const data = await window.api.getLeaderboard(range); if (this.state.range === range) this.setState({ data }); }
+    catch (e) { this.setState({ msg: "Can't load the leaderboard right now. Try again in a moment." }); }
+  }
+  renderVals() {
+    const { data: d, range, msg } = this.state, mine = this.props.me && this.props.me.helperId, on = '#2c4676', off = 'transparent';
+    return { msg, back: () => this.props.go && this.props.go('label'), done: d ? d.teamDone.toLocaleString('en') : '–', goal: d ? d.teamGoal.toLocaleString('en') : '–', pct: d ? Math.round((100 * d.teamDone) / d.teamGoal) : 0,
+      isWeek: range === 'week' ? 'true' : 'false', isAll: range === 'all' ? 'true' : 'false', weekBg: range === 'week' ? on : off, allBg: range === 'all' ? on : off, pickWeek: () => this.load('week'), pickAll: () => this.load('all'),
+      rows: (d ? d.rows : []).map((r, i) => { const me = mine ? r.helperId === mine : r.me; return { rank: i + 1, name: me ? r.nickname + ' (you)' : r.nickname, color: r.color, points: r.points, accepted: r.accepted, acc: (Math.floor(r.accuracy * 1000) / 10).toFixed(1) + '%', streak: r.streak, bg: me ? '#14284f' : 'transparent', weight: me ? 700 : 500 }; }) };
+  }
+}
+</script>
+</body>
+</html>

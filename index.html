@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ball Spotter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="./ball.svg" type="image/svg+xml">
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+<sc-if value="{{ v_boot }}" hint-placeholder-val="{{ false }}"><dc-import name="State" kind="loading" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_bootfail }}" hint-placeholder-val="{{ false }}"><dc-import name="State" kind="offline" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_login }}" hint-placeholder-val="{{ true }}"><dc-import name="Login" on-login="{{ onLogin }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_first }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" on-done="{{ toPractice }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_replay }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" replay="{{ true }}" on-done="{{ home }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_practice5 }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" mode="practice" live="{{ true }}" count="5" need="4" on-practice="{{ passedFirst }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_practice10 }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" mode="practice" live="{{ true }}" count="10" need="9" on-practice="{{ passedPause }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_label }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" live="{{ true }}" session="{{ session }}" is-admin="{{ isAdmin }}" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_state }}" hint-placeholder-val="{{ false }}"><dc-import name="State" kind="{{ kind }}" can-undo="{{ canUndo }}" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_paused }}" hint-placeholder-val="{{ false }}"><dc-import name="Paused" needs-admin="{{ needsAdmin }}" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_board }}" hint-placeholder-val="{{ false }}"><dc-import name="Board" me="{{ me }}" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_stats }}" hint-placeholder-val="{{ false }}"><dc-import name="Stats" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_admin }}" hint-placeholder-val="{{ false }}"><dc-import name="Admin" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { view: 'boot', me: null };
+  session = null;
+  store(code) { try { code === undefined ? null : code ? localStorage.setItem('ballspotter.code', code) : localStorage.removeItem('ballspotter.code'); return localStorage.getItem('ballspotter.code'); } catch (e) { return null; } }
+  componentDidMount() { this.boot(); }
+  componentWillUnmount() { if (this.session) this.session.dispose(); }
+  async boot() {
+    const code = this.store();
+    if (!code) return this.show('login');
+    this.show('boot');
+    try { this.enter(await window.api.login(code)); }
+    catch (e) { if (e.code === 'BAD_CODE') { this.store(''); this.show('login'); } else this.show('bootfail'); }
+  }
+  show(view) { this.setState({ view }); try { window.scrollTo(0, 0); } catch (e) {} }
+  enter(me, code) {
+    if (code) this.store(code);
+    if (this.session) this.session.dispose();
+    this.session = null;
+    this.setState({ me });
+    if (me.status === 'paused') { this.paused = { needsAdmin: me.needsAdmin }; return this.show('paused'); }
+    if (!me.tutorialDone) return this.show('first');
+    this.start(me); this.show(me.isAdmin ? 'admin' : 'label');
+  }
+  start(me) {
+    this.session = window.createSession(me);
+    this.session.on((s) => {
+      if (s.status === 'paused' && this.state.view === 'label') { this.paused = { needsAdmin: s.needsAdmin }; this.show('paused'); }
+      else this.forceUpdate();
+    });
+  }
+  home() { this.show(this.paused ? 'paused' : 'label'); }
+  go(v) {
+    if (v === 'signout') { this.store(''); if (this.session) this.session.dispose(); this.session = null; this.paused = null; return this.show('login'); }
+    if (v === 'recheck') { this.paused = null; return this.boot(); }
+    if (v === 'retry') { if (this.state.view === 'bootfail') return this.boot(); if (this.session) this.session.retry(); return; }
+    if (v === 'undo') { if (this.session) this.session.undo(); return; }
+    this.show(v);
+  }
+  async passedFirst() { try { await window.api.finishTutorial(); } catch (e) {} const me = { ...this.state.me, tutorialDone: true }; this.setState({ me }); this.start(me); this.show('label'); }
+  passedPause(r) {
+    if (r.status === 'paused') { this.paused = { needsAdmin: true }; return this.show('paused'); }
+    this.paused = null;
+    if (this.session) this.session.dispose();
+    this.start({ ...this.state.me, status: r.status, accuracy: null, todayCount: this.session ? this.session.today : this.state.me.todayCount, streak: this.session ? this.session.streak : this.state.me.streak });
+    this.show('label');
+  }
+  renderVals() {
+    const { view, me } = this.state, s = this.session, sv = s ? s.view() : 'loading', out = {};
+    ['boot', 'bootfail', 'login', 'first', 'replay', 'practice5', 'practice10', 'paused', 'board', 'stats', 'admin'].forEach((k) => { out['v_' + k] = view === k; });
+    return { ...out, v_label: view === 'label' && sv === 'work', v_state: view === 'label' && sv !== 'work', kind: sv, canUndo: !!(s && s.last), session: s, me, isAdmin: !!(me && me.isAdmin), needsAdmin: !!(this.paused && this.paused.needsAdmin),
+      go: (this._go = this._go || ((v) => this.go(v))), onLogin: (m, c) => this.enter(m, c), toPractice: () => this.show('practice5'), home: () => this.home(), passedFirst: () => this.passedFirst(), passedPause: (r) => this.passedPause(r) };
+  }
+}
+</script>
+</body>
+</html>

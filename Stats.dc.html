@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My stats</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app page">
+<div class="wrap">
+<header style="display: flex; align-items: center; gap: 4px; min-height: 52px"><button class="ico" onClick="{{ back }}" aria-label="Back" style="margin-left: -12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 5.500 4 12l6.800 6.400M4.500 12c5-.4 10-.4 15.500.1"></path></svg></button><h1 style="font-size: 32px">My stats</h1></header>
+<section aria-label="Accepted frames" class="on-colour" style="background: #e3a94c; border-radius: 24px 16px 26px 15px; padding: 18px 22px; margin: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div><p class="num" style="font-size: 72px; font-weight: 700; line-height: .95">{{ accepted }}</p><p style="font-weight: 600; font-size: 18px">accepted frames</p><p style="font-weight: 500; margin-top: 4px">{{ checking }} more being checked</p></div>
+<img src="./art/wave.svg" alt="" style="width: 132px; margin: -8px -10px -8px 0">
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<section class="card" style="padding: 16px 18px; display: grid; gap: 4px; justify-items: start"><svg viewBox="0 0 100 100" aria-hidden="true" style="width: 60px; height: 60px; transform: rotate(-90deg)"><circle cx="50" cy="50" r="42" fill="none" stroke="#2c4676" stroke-width="13"></circle><circle cx="50" cy="50" r="42" fill="none" stroke="#9adcf8" stroke-width="13" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="{{ ring }}"></circle></svg><strong class="num" style="font-size: 30px; line-height: 1.1">{{ acc }}</strong><span style="color: #aebcd8">accuracy</span></section>
+<section class="card" style="padding: 16px 18px; display: grid; gap: 4px; justify-items: start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width: 60px; height: 60px; color: #f2602a; stroke-width: 1.900"><path d="M12 3c.6 3.600 5.800 5.600 5.800 11A5.900 5.900 0 0 1 12 20.500 5.900 5.900 0 0 1 6.200 14.500c0-2.400 1.200-3.900 2.500-5.100.3 1.500.9 2.300 1.900 2.800C10.300 8.800 10.600 5.600 12 3Z"></path></svg><strong class="num" style="font-size: 30px; line-height: 1.1">{{ streak }}</strong><span style="color: #aebcd8">day streak</span></section>
+</div>
+<h2 style="font-size: 25px; margin: 26px 0 12px">Badges</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 18px 10px"><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-first10.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_first10 }}"><span style="font-weight: 600">First 10</span><br><span style="color: #aebcd8">{{ t_first10 }}</span></li><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-first100.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_first100 }}"><span style="font-weight: 600">First 100</span><br><span style="color: #aebcd8">{{ t_first100 }}</span></li><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-streak7.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_streak7 }}"><span style="font-weight: 600">7-day streak</span><br><span style="color: #aebcd8">{{ t_streak7 }}</span></li><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-sharpshooter.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_sharpshooter }}"><span style="font-weight: 600">Sharpshooter</span><br><span style="color: #aebcd8">{{ t_sharpshooter }}</span></li><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-night.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_night }}"><span style="font-weight: 600">Night shift</span><br><span style="color: #aebcd8">{{ t_night }}</span></li><li style="text-align: center; font-size: 15px; line-height: 1.2"><img src="./art/badge-goal.svg" alt="" style="width: 100%; max-width: 104px; display: block; margin: 0 auto 4px; opacity: {{ o_goal }}"><span style="font-weight: 600">Team goal</span><br><span style="color: #aebcd8">{{ t_goal }}</span></li></ul>
+<p role="status" style="color: #e3a94c; font-weight: 500; margin-top: 16px">{{ msg }}</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"go":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { d: null, msg: '' };
+  componentDidMount() { window.api.getMyStats().then((d) => this.setState({ d }), () => this.setState({ msg: "Can't load your stats right now. Try again in a moment." })); }
+  renderVals() {
+    const d = this.state.d, a = d && d.accuracy, v = { msg: this.state.msg, back: () => this.props.go && this.props.go('label'), accepted: d ? d.accepted : '–', checking: d ? d.checking : '–', streak: d ? d.streak : '–', acc: a == null ? (d ? 'Warming up' : '–') : (Math.floor(a * 1000) / 10).toFixed(1) + '%', ring: 264 - 264 * (a || 0.04) };
+    const how = { first10: '10 frames', first100: '100 frames', streak7: '7 days in a row', sharpshooter: '98% over 200', night: 'Spot after 9 pm', goal: 'Finish together' };
+    Object.keys(how).forEach((k) => { const got = !!d && d.badges.includes(k); v['o_' + k] = got ? 1 : 0.3; v['t_' + k] = got ? 'Earned' : how[k]; });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

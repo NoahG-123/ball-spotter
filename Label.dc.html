@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Labelling</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app label" data-keys="1" tabindex="-1" ref="{{ rootRef }}" onKeyDown="{{ keys }}">
+<div class="lab">
+<div class="top" style="display: flex; align-items: center; gap: 6px; padding: 0 8px 0 16px">
+<sc-if value="{{ real }}" hint-placeholder-val="{{ true }}">
+<img src="./ball.svg" alt="" style="width: 36px; height: 36px">
+<div style="flex: 1; display: flex; justify-content: center; gap: clamp(10px, 5cqw, 24px)">
+<div style="display: flex; align-items: center; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #f2602a"><path d="M4.500 12.800c1.600 1.300 3 3 4.300 5.200C11.500 12.500 15 8.500 19.800 5.200"></path></svg><div style="line-height: 1.05"><strong class="num" style="font-size: 19px; font-weight: 600">{{ today }}</strong><div style="font-size: 13px; color: #aebcd8">today</div></div></div>
+<div style="display: flex; align-items: center; gap: 8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color: #e3a94c"><path d="M12 3c.6 3.600 5.800 5.600 5.800 11A5.900 5.900 0 0 1 12 20.500 5.900 5.900 0 0 1 6.200 14.500c0-2.400 1.200-3.900 2.500-5.100.3 1.500.9 2.300 1.900 2.800C10.300 8.800 10.600 5.600 12 3Z"></path></svg><div style="line-height: 1.05"><strong class="num" style="font-size: 19px; font-weight: 600">{{ streak }}</strong><div style="font-size: 13px; color: #aebcd8">streak</div></div></div>
+<div data-spot="accuracy" style="display: flex; align-items: center; gap: 8px"><svg viewBox="0 0 100 100" aria-hidden="true" style="width: 34px; height: 34px; transform: rotate(-90deg)"><circle cx="50" cy="50" r="42" fill="none" stroke="#14284f" stroke-width="13"></circle><circle cx="50" cy="50" r="42" fill="none" stroke="#9adcf8" stroke-width="13" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="{{ ring }}"></circle></svg><div style="line-height: 1.05"><strong class="num" style="font-size: 19px; font-weight: 600">{{ acc }}</strong><div style="font-size: 13px; color: #aebcd8">{{ accNote }}</div></div></div>
+</div>
+<button class="ico" onClick="{{ toggleMenu }}" aria-label="Menu" aria-expanded="{{ menu }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.200c5-.6 10-.4 16 0M4 12.200c6 .4 11 .3 16-.2M4 17c5 .4 9 .4 16 0"></path></svg></button>
+</sc-if>
+<sc-if value="{{ practice }}" hint-placeholder-val="{{ false }}">
+<strong style="font-size: 19px; font-weight: 600; flex: 1">Practice</strong>
+<div role="img" aria-label="{{ dotsLabel }}" style="display: flex; gap: {{ dotGap }}px; padding-right: 8px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="5"><span style="width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; line-height: 1; font-weight: 700; color: #05070d; background: {{ d.bg }}; box-shadow: inset 0 0 0 2px {{ d.ring }}">{{ d.sign }}</span></sc-for></div>
+</sc-if>
+</div>
+
+<div class="stage">
+<div class="pic" data-spot="picture" ref="{{ picRef }}" onClick="{{ place }}">
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><img src="{{ shown }}" alt="Match picture" draggable="false" onError="{{ broke }}"></sc-if>
+<sc-if value="{{ marked }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{ left }}%; top: {{ top }}%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #9adcf8; box-shadow: 0 0 0 2px #05070d, inset 0 0 0 2px #05070d; pointer-events: none"></span></sc-if>
+<sc-if value="{{ popA }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{ popX }}%; top: {{ popY }}%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 4px solid #e3a94c; opacity: 0; animation: pop .45s ease-out; pointer-events: none"></span></sc-if>
+<sc-if value="{{ popB }}" hint-placeholder-val="{{ false }}"><b aria-hidden="true" style="position: absolute; left: {{ popX }}%; top: {{ popY }}%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 4px solid #e3a94c; opacity: 0; animation: pop .45s ease-out; pointer-events: none"></b></sc-if>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 10px; top: 10px; background: #05070d; padding: 3px 10px; border-radius: 8px; font-size: 14px; font-weight: 500">Playing the clip slowly</span></sc-if>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+<div class="on-colour" style="position: absolute; inset: 0; background: #e3a94c; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px"><img src="./art/torn.svg" alt="" style="position: static; width: 34%; max-width: 220px; height: auto"><div style="display: grid; gap: 8px"><strong style="font-weight: 600">This picture didn't load.</strong><button class="b ink" onClick="{{ reload }}" style="min-height: 44px">Load it again</button><button class="b paper" onClick="{{ skip }}" style="min-height: 44px">Next picture</button></div></div>
+</sc-if>
+</div>
+</div>
+
+<div class="below" data-spot="lens">
+<sc-if value="{{ marked }}" hint-placeholder-val="{{ false }}">
+<div class="lens {{ side }}" aria-label="Magnifier. Drag to line up the crosshair." onPointerDown="{{ grab }}" onPointerMove="{{ drag }}" onPointerUp="{{ drop }}" onPointerCancel="{{ drop }}" onWheel="{{ wheel }}">
+<img src="{{ shown }}" alt="" draggable="false" style="width: {{ lensW }}px; transform: translate({{ tx }}px, {{ ty }}px)">
+<sc-if value="{{ truth }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 4px solid #f2602a; box-shadow: 0 0 0 2px #05070d; transform: translate({{ ansX }}px, {{ ansY }}px)"></span></sc-if>
+<svg viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none"><g fill="none" stroke="#05070d" stroke-width="6" stroke-linecap="round"><path d="M60 6V44M60 76V114M6 60H44M76 60H114"></path></g><g fill="none" stroke="#9adcf8" stroke-width="3" stroke-linecap="round"><path d="M60 6V44M60 76V114M6 60H44M76 60H114"></path></g><circle cx="60" cy="60" r="2.600" fill="#fff7ec" stroke="#05070d" stroke-width="1.200"></circle></svg>
+<div style="position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px">
+<button class="ico" aria-label="Zoom in" onPointerDown="{{ stop }}" onClick="{{ zoomIn }}" style="background: #05070d; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="ico" aria-label="Zoom out" onPointerDown="{{ stop }}" onClick="{{ zoomOut }}" style="background: #05070d; width: 44px; height: 44px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ unmarked }}" hint-placeholder-val="{{ true }}">
+<div class="hint" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 0 20px">
+<img src="./art/tap.svg" alt="" style="height: min(190px, 26cqh); margin-bottom: 8px">
+<strong style="font-size: 20px; font-weight: 600">Tap near the ball</strong>
+<span class="turn" style="color: #aebcd8">Turn sideways for a bigger picture</span>
+</div>
+</sc-if>
+</div>
+
+<div class="ctl">
+<sc-if value="{{ answering }}" hint-placeholder-val="{{ true }}">
+<button class="b" onClick="{{ play }}" disabled="{{ noClip }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.200c4 2 8 4.300 11.500 6.800C15 14.600 11 17 7.200 18.900 6.800 14.500 6.700 9.500 7 5.200Z"></path></svg>{{ playText }}</button>
+<button class="b" data-spot="cant" onClick="{{ cant }}" disabled="{{ notReady }}">Can't see it</button>
+<button class="b line" onClick="{{ undo }}" disabled="{{ noUndo }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5 4 9.300l4.700 4M4.500 9.200c6-.7 14-.5 14.500 5 .2 3.300-3 4.800-7 4.800"></path></svg>Undo</button>
+<button class="b go" onClick="{{ confirm }}" disabled="{{ cantConfirm }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 3"><path d="M4.500 12.800c1.600 1.300 3 3 4.300 5.200C11.500 12.500 15 8.500 19.800 5.200"></path></svg>Confirm</button>
+</sc-if>
+<sc-if value="{{ feedback }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="grid-column: 1 / -1; display: grid; align-content: center; min-height: 52px; text-align: center"><strong style="font-size: 21px; font-weight: 600; line-height: 1.2">{{ fbTitle }}</strong><span style="color: #aebcd8; line-height: 1.25">{{ fbText }}</span></div>
+<button class="b go" onClick="{{ next }}">Next</button>
+</sc-if>
+</div>
+</div>
+
+<div role="status" aria-live="polite" style="position: absolute; left: 0; right: 0; top: 66px; display: flex; justify-content: center; pointer-events: none">
+<sc-if value="{{ note }}" hint-placeholder-val="{{ false }}"><span style="background: #e3a94c; color: #05070d; font-weight: 600; padding: 6px 16px; border-radius: 12px 9px 13px 8px; animation: rise .2s ease-out">{{ note }}</span></sc-if>
+</div>
+
+<sc-if value="{{ result }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(5, 7, 13, .8); display: grid; place-items: center; padding: 20px">
+<div role="dialog" aria-label="Practice result" class="on-colour" style="background: #e3a94c; border-radius: 26px 18px 28px 17px; padding: 28px 24px 24px; width: 100%; max-width: 380px; display: grid; gap: 12px; text-align: center">
+<img src="{{ resultArt }}" alt="" style="height: 150px; margin: 0 auto">
+<h2 style="font-size: 32px">{{ resultTitle }}</h2>
+<p style="font-weight: 500">{{ resultText }}</p>
+<button class="b ink" onClick="{{ resultGo }}" disabled="{{ resultBusy }}" style="margin-top: 6px">{{ resultBtn }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(5, 7, 13, .72); display: flex; justify-content: flex-end; align-items: flex-start; padding: 8px" onClick="{{ toggleMenu }}">
+<nav aria-label="Menu" class="card" style="padding: 8px; width: 270px; max-height: 100%; overflow: auto; display: grid; animation: rise .16s ease-out">
+<button class="b" onClick="{{ toggleMenu }}" style="background: transparent; justify-content: flex-start">Keep spotting</button>
+<button class="b" onClick="{{ toBoard }}" style="background: transparent; justify-content: flex-start">Leaderboard</button>
+<button class="b" onClick="{{ toStats }}" style="background: transparent; justify-content: flex-start">My stats</button>
+<button class="b" onClick="{{ toTutorial }}" style="background: transparent; justify-content: flex-start">Replay the tutorial</button>
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}"><button class="b" onClick="{{ toAdmin }}" style="background: transparent; justify-content: flex-start">Admin</button></sc-if>
+<button class="b" onClick="{{ signOut }}" style="background: transparent; justify-content: flex-start; color: #aebcd8">Sign out</button>
+</nav>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["real","practice","still"],"default":"real"},"open":{"editor":"boolean","default":false},"live":{"editor":null},"session":{"editor":null},"isAdmin":{"editor":null},"count":{"editor":null},"need":{"editor":null},"go":{"editor":null},"onPractice":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { m: null, zoom: 1, clip: -1, failed: false, menu: false, note: '', pop: null, fb: null, results: [], practice: [], result: null, tick: 0, base: 1.6 };
+  rootRef = (el) => { this.root = el; };
+  picRef = (el) => { this.pic = el; };
+  mode() { return this.props.mode || 'real'; }
+
+  componentDidMount() {
+    const mode = this.mode();
+    this.active = 0; this.lastAct = Date.now();
+    this.onVis = () => { if (document.hidden) this.act(); this.lastAct = Date.now(); };
+    document.addEventListener('visibilitychange', this.onVis);
+    if (mode === 'real') {
+      this.s = this.props.session || window.createSession({ helperId: 'preview', todayCount: 12, streak: 9, accuracy: 0.975 });
+      this.off = this.s.on(() => this.forceUpdate());
+      this.forceUpdate();
+    } else this.loadPractice();
+    this.size();
+    if (this.props.live) this.focus();
+  }
+  componentWillUnmount() {
+    if (this.off) this.off();
+    if (this.s && !this.props.session) this.s.dispose();
+    document.removeEventListener('visibilitychange', this.onVis);
+    clearInterval(this.clipT); clearTimeout(this.noteT);
+  }
+  async loadPractice() {
+    this.setState({ practice: [], results: [], result: null, m: null, fb: null });
+    try { this.setState({ practice: await window.api.getPractice(+this.props.count || (this.mode() === 'still' ? 1 : 5)) }); }
+    catch (e) { this.say("Can't connect right now"); setTimeout(() => this.root && this.loadPractice(), 4000); }
+  }
+  /* active time: stops 30 seconds after the last action and while the page is hidden */
+  act() { const now = Date.now(); this.active += Math.min(now - this.lastAct, 30000); this.lastAct = now; }
+  focus() { if (this.root) this.root.focus({ preventScroll: true }); }
+  after(e) { if (e && e.detail > 0) this.focus(); }
+  size() { if (this.pic) { const w = this.pic.getBoundingClientRect().width; if (w) { const base = Math.max((4 * w) / 1920, 1.6); if (base !== this.state.base) this.setState({ base }); } } }
+  frame() { return this.mode() === 'real' ? this.s && this.s.frames[0] : this.state.practice[Math.min(this.state.results.length - (this.state.fb ? 1 : 0), this.state.practice.length - 1)]; }
+  mark() { const f = this.frame(); return (this.mode() === 'still' || (this.props.open && this.mode() === 'practice')) && !this.state.m ? (this.props.open && f && f.answer.visible ? f.answer : null) : this.state.m; }
+  scale() { return this.state.base * this.state.zoom; }
+  clamp(x, y) { return { x: Math.max(0, Math.min(1920, x)), y: Math.max(0, Math.min(1080, y)) }; }
+  move(dx, dy) { const m = this.mark() || { x: 960, y: 540 }; this.setState({ m: this.clamp(m.x + dx, m.y + dy) }); }
+  say(note) { this.setState({ note }); clearTimeout(this.noteT); this.noteT = setTimeout(() => this.setState({ note: '' }), 1800); }
+
+  place(e) {
+    if (this.state.fb || this.state.failed || !this.frame() || this.mode() === 'still') return;
+    this.act(); this.size();
+    const r = this.pic.getBoundingClientRect();
+    this.setState({ m: this.clamp(((e.clientX - r.left) / r.width) * 1920, ((e.clientY - r.top) / r.height) * 1080), zoom: 1 });
+    this.focus();
+  }
+  grab(e) { if (this.state.fb) return; this.act(); this.from = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} }
+  drag(e) { if (!this.from) return; const z = this.scale(); this.move((this.from.x - e.clientX) / z, (this.from.y - e.clientY) / z); this.from = { x: e.clientX, y: e.clientY }; }
+  zoom(k, e) { this.act(); this.setState((s) => ({ zoom: Math.max(0.5, Math.min(4, s.zoom * k)) })); this.after(e); }
+
+  stopClip() { clearInterval(this.clipT); this.clipT = null; this.setState({ clip: -1 }); }
+  play(e) {
+    this.act(); this.after(e);
+    const f = this.frame();
+    if (this.clipT) return this.stopClip();
+    if (!f || !f.clipUrls || !f.clipUrls.length) return;
+    this.setState({ clip: 0 });
+    this.clipT = setInterval(() => this.setState((s) => ({ clip: (s.clip + 1) % f.clipUrls.length })), 260);
+  }
+
+  answer(visible, e) {
+    const f = this.frame(), m = this.mark();
+    if (!f || this.state.fb || this.state.failed || (visible && !m)) return;
+    this.act(); this.after(e); this.stopClip();
+    const a = { visible, x: visible ? Math.round(m.x * 10) / 10 : null, y: visible ? Math.round(m.y * 10) / 10 : null };
+    if (this.mode() === 'practice') return this.judge(f, a);
+    const activeMs = this.active; this.active = 0;
+    this.s.confirm({ ...a, activeMs, device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'laptop' });
+    this.setState((s) => ({ m: null, zoom: 1, tick: s.tick + 1, pop: visible ? a : null }));
+    if (this.s.done % 10 === 0) this.say(this.s.done + ' done. Steady hands!');
+  }
+  judge(f, a) {
+    const t = f.answer;
+    let ok, title, text = '';
+    if (!t.visible) { ok = !a.visible; title = ok ? 'Right, it was hidden' : 'That ball was hidden'; text = ok ? 'No guessing. Exactly what we need.' : "Press Can't see it when you can't find it."; }
+    else if (!a.visible) { ok = false; title = 'The ball was there'; text = 'The orange ring shows where.'; }
+    else {
+      const dx = a.x - t.x, dy = a.y - t.y, d = Math.hypot(dx, dy);
+      ok = d <= 10;
+      const way = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'high' : 'low';
+      title = d <= 4 ? 'Perfect' : (d <= 10 ? 'Good, a little ' : d <= 60 ? 'Too far ' : 'Missed, too far ') + way;
+      text = d <= 4 ? 'Right in the middle.' : 'The orange ring marks the middle of the ball.';
+    }
+    this.setState((s) => ({ fb: { ok, title, text, t, a }, m: t.visible ? (a.visible ? { x: a.x, y: a.y } : { x: t.x, y: t.y }) : null, results: s.results.concat({ practiceId: f.practiceId, ...a, ok }) }));
+  }
+  async next(e) {
+    this.after(e);
+    this.setState({ fb: null, m: null, zoom: 1 });
+    const { results, practice } = this.state;
+    if (results.length < practice.length) return;
+    const good = results.filter((r) => r.ok).length;
+    this.setState({ result: { good, total: practice.length, busy: true, passed: good >= (+this.props.need || 4) } });
+    try {
+      const r = await window.api.finishPractice(results.map(({ practiceId, visible, x, y }) => ({ practiceId, visible, x, y })));
+      this.setState({ result: { good, total: practice.length, passed: r.passed, status: r.status } });
+    } catch (err) { this.setState({ result: { good, total: practice.length, passed: false, net: true } }); }
+  }
+  resultGo() {
+    const r = this.state.result;
+    if (r.passed && this.props.onPractice) this.props.onPractice(r);
+    else { this.loadPractice(); this.focus(); }
+  }
+  async undo(e) {
+    this.act(); this.after(e); this.stopClip();
+    const a = await this.s.undo();
+    if (a) this.setState({ m: a.visible ? { x: a.x, y: a.y } : null, failed: false, pop: null });
+    else this.say("That one can't be undone right now");
+  }
+  keys(e) {
+    if (this.mode() === 'still' || this.state.menu || this.state.result || e.ctrlKey || e.metaKey || e.altKey) { if (e.key === 'Escape') this.setState({ menu: false }); return; }
+    const onButton = e.target && e.target.closest && e.target.closest('button'), step = e.shiftKey ? 5 : 1, k = e.key;
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (onButton && (k === 'Enter' || k === ' ')) return;
+    if (this.state.fb) { if (k === 'Enter') { e.preventDefault(); this.next(); } return; }
+    if (arrows[k]) { this.act(); this.size(); this.move(arrows[k][0] * step, arrows[k][1] * step); }
+    else if (k === 'Enter') this.answer(true);
+    else if (k === 'n' || k === 'N') this.answer(false);
+    else if ((k === 'z' || k === 'Z') && this.mode() === 'real') { if (this.s.last) this.undo(); }
+    else if (k === ' ') this.play();
+    else return;
+    e.preventDefault();
+  }
+
+  renderVals() {
+    const st = this.state, mode = this.mode(), s = this.s || {}, f = this.frame(), m = this.mark(), z = this.scale(), fb = st.fb, p = st.pop, r = st.result;
+    const acc = mode === 'still' ? 0.95 : s.accuracy, go = (v) => () => { this.setState({ menu: false }); if (this.props.go) this.props.go(v); };
+    const total = st.practice.length || +this.props.count || 5;
+    return {
+      rootRef: this.rootRef, picRef: this.picRef, keys: (e) => this.keys(e), stop: (e) => e.stopPropagation(),
+      real: mode !== 'practice', practice: mode === 'practice',
+      today: mode === 'still' ? 12 : s.today || 0, streak: mode === 'still' ? 9 : s.streak || 0,
+      acc: acc == null ? '–' : Math.floor(acc * 100) + '%', accNote: acc == null ? 'warm-up' : 'accuracy', ring: 264 - 264 * (acc == null ? 0.04 : acc),
+      dots: Array.from({ length: total }, (_, i) => { const x = st.results[i]; return x ? { bg: x.ok ? '#9adcf8' : '#e3a94c', ring: 'transparent', sign: x.ok ? '✓' : '×' } : { bg: 'transparent', ring: '#2c4676', sign: '' }; }),
+      dotGap: total > 5 ? 4 : 7, dotsLabel: st.results.length + ' of ' + total + ' done, ' + st.results.filter((x) => x.ok).length + ' right',
+      ready: !!f && !st.failed, failed: !!f && st.failed, shown: f ? (st.clip >= 0 && f.clipUrls ? f.clipUrls[st.clip] : f.imageUrl) : '',
+      broke: () => this.setState({ failed: true, m: null }), reload: () => this.setState({ failed: false }), skip: () => { this.setState({ failed: false }); if (this.s) this.s.skip(); },
+      place: (e) => this.place(e), marked: !!m, unmarked: !m, left: m ? (m.x / 1920) * 100 : 0, top: m ? (m.y / 1080) * 100 : 0, side: m && m.x > 960 ? 'l' : 'r',
+      lensW: 1920 * z, tx: m ? -m.x * z : 0, ty: m ? -m.y * z : 0,
+      truth: !!(fb && fb.t.visible), ansX: fb && fb.t.visible && m ? (fb.t.x - m.x) * z : 0, ansY: fb && fb.t.visible && m ? (fb.t.y - m.y) * z : 0,
+      grab: (e) => this.grab(e), drag: (e) => this.drag(e), drop: () => { this.from = null; }, wheel: (e) => this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15), zoomIn: (e) => this.zoom(1.4, e), zoomOut: (e) => this.zoom(1 / 1.4, e),
+      popA: !!p && st.tick % 2 === 0, popB: !!p && st.tick % 2 === 1, popX: p ? (p.x / 1920) * 100 : 0, popY: p ? (p.y / 1080) * 100 : 0,
+      play: (e) => this.play(e), playing: st.clip >= 0, playText: st.clip >= 0 ? 'Stop' : 'Play clip', noClip: mode === 'practice' || !f || st.failed,
+      cant: (e) => this.answer(false, e), notReady: !f || st.failed, undo: (e) => this.undo(e), noUndo: mode === 'practice' || (mode === 'real' && !s.last),
+      confirm: (e) => this.answer(true, e), cantConfirm: !m || st.failed,
+      answering: !fb, feedback: !!fb, fbTitle: fb ? fb.title : '', fbText: fb ? fb.text : '', next: (e) => this.next(e),
+      note: st.note || (mode === 'real' && s.offline && s.outbox.length ? 'No internet. ' + s.outbox.length + (s.outbox.length === 1 ? ' answer' : ' answers') + ' saved on this device' : ''),
+      result: !!r, resultBusy: !!(r && r.busy), resultArt: r && r.passed ? './art/wave.svg' : './art/sharpen.svg', resultTitle: r ? r.good + ' of ' + r.total + ' right' : '',
+      resultText: !r ? '' : r.net ? "We couldn't check that with the team. Try again when you're online." : r.passed ? "You've got the eye for it." : 'You need ' + (this.props.need || 4) + '. Take your time and line up the middle.',
+      resultBtn: r && r.passed ? 'Start spotting' : 'Try again', resultGo: () => this.resultGo(),
+      menu: st.menu, toggleMenu: () => this.setState({ menu: !st.menu }), isAdmin: !!this.props.isAdmin,
+      toBoard: go('board'), toStats: go('stats'), toTutorial: go('replay'), toAdmin: go('admin'), signOut: go('signout'),
+    };
+  }
+}
+</script>
+</body>
+</html>

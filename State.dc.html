@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App states</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app page">
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+<div class="on-colour" style="min-height: 100vh; box-sizing: border-box; background: #e3a94c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<img src="./ball.svg" alt="" style="width: 150px; animation: spin 1.6s linear infinite">
+<h1 style="font-size: 38px">One second</h1>
+<p style="font-size: 18px; font-weight: 500; max-width: 330px; margin-bottom: 10px">Getting your next pictures.</p>
+
+</div>
+</sc-if>
+<sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+<div class="on-colour" style="min-height: 100vh; box-sizing: border-box; background: #9adcf8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<img src="./art/offline.svg" alt="" style="width: 100%; max-width: 300px; max-height: 42vh">
+<h1 style="font-size: 38px">You're offline</h1>
+<p style="font-size: 18px; font-weight: 500; max-width: 330px; margin-bottom: 10px">Your answers are safe on this device. We send them as soon as the internet is back.</p>
+<button class="b ink" onClick="{{ retry }}" style="min-width: 240px">Try again</button>
+</div>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div class="on-colour" style="min-height: 100vh; box-sizing: border-box; background: #e3a94c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<img src="./art/flag.svg" alt="" style="width: 100%; max-width: 300px; max-height: 42vh">
+<h1 style="font-size: 38px">All done for now</h1>
+<p style="font-size: 18px; font-weight: 500; max-width: 330px; margin-bottom: 10px">Every picture has been looked at. New ones will show up here.</p>
+<button class="b ink" onClick="{{ board }}" style="min-width: 240px">See the leaderboard</button>
+<sc-if value="{{ canUndo }}" hint-placeholder-val="{{ false }}"><button class="b paper" onClick="{{ undo }}" style="min-width: 240px">Undo my last answer</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}">
+<div class="on-colour" style="min-height: 100vh; box-sizing: border-box; background: #f2602a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<img src="./art/wave.svg" alt="" style="width: 100%; max-width: 300px; max-height: 42vh">
+<h1 style="font-size: 38px">Session ended</h1>
+<p style="font-size: 18px; font-weight: 500; max-width: 330px; margin-bottom: 10px">This code is switched off. Thanks for every ball you spotted! Got a new code? Use it to come back.</p>
+<button class="b ink" onClick="{{ signout }}" style="min-width: 240px">Enter a code</button>
+</div>
+</sc-if>
+<sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+<div class="on-colour" style="min-height: 100vh; box-sizing: border-box; background: #e3a94c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<img src="./art/torn.svg" alt="" style="width: 100%; max-width: 300px; max-height: 42vh">
+<h1 style="font-size: 38px">That didn't load</h1>
+<p style="font-size: 18px; font-weight: 500; max-width: 330px; margin-bottom: 10px">Something went wrong on the way. Your answers are safe.</p>
+<button class="b ink" onClick="{{ retry }}" style="min-width: 240px">Load it again</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["loading","offline","empty","ended","failed"],"default":"loading"},"canUndo":{"editor":null},"go":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const k = this.props.kind || 'loading', v = { canUndo: !!this.props.canUndo }, go = (x) => () => this.props.go && this.props.go(x);
+    ['loading', 'offline', 'empty', 'ended', 'failed'].forEach((n) => { v[n] = n === k; });
+    return { ...v, retry: go('retry'), board: go('board'), signout: go('signout'), undo: go('undo') };
+  }
+}
+</script>
+</body>
+</html>

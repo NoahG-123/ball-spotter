@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enter code</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app page" style="overflow: hidden; background: #f2602a; display: flex; align-items: center">
+<div class="split on-colour" style="width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px 0 28px">
+<img class="art" src="./art/login.svg" alt="A hand reaching out to touch the middle of a volleyball" style="width: 100%; max-width: 520px; height: min(46vh, 460px); object-fit: contain; object-position: right center; justify-self: end">
+<form onSubmit="{{ join }}" style="width: 100%; max-width: 440px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="font-size: 50px">Ball Spotter</h1>
+<p style="font-size: 20px; line-height: 1.3; font-weight: 500; margin-bottom: 8px">Help the team's AI see the ball</p>
+<label for="code" style="font-weight: 600">Your code</label>
+<input id="code" class="field" value="{{ code }}" onChange="{{ type }}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-msg" style="height: 58px; width: 100%; border: 3px solid #05070d; background: #fff7ec; color: #05070d; padding: 0 18px; font-size: 22px; font-weight: 600; letter-spacing: 0.08em">
+<button type="submit" class="b ink" disabled="{{ busy }}" style="min-height: 58px; font-size: 19px">Join the team</button>
+<p id="code-msg" role="status" style="min-height: 26px; font-weight: 600">{{ msg }}</p>
+</form>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onLogin":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { code: '', msg: '', busy: false };
+  async join(e) {
+    e.preventDefault();
+    const code = this.state.code.trim();
+    if (!code) return this.setState({ msg: 'Type the code you were given.' });
+    this.setState({ busy: true, msg: '' });
+    try {
+      const me = await window.api.login(code);
+      this.setState({ busy: false });
+      if (this.props.onLogin) this.props.onLogin(me, code);
+      else this.setState({ msg: 'Welcome, ' + me.nickname + '!' });
+    } catch (err) {
+      this.setState({ busy: false, msg: err.code === 'BAD_CODE' ? "That code didn't work. Check it and try again." : "Can't connect right now. Try again in a moment." });
+    }
+  }
+  renderVals() {
+    return { ...this.state, join: (e) => this.join(e), type: (e) => this.setState({ code: e.target.value.toUpperCase(), msg: '' }) };
+  }
+}
+</script>
+</body>
+</html>

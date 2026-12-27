@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./app.css">
+<script src="./api.js"></script>
+<script src="./session.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app page">
+<div class="wrap" style="max-width: 1080px">
+<header style="display: flex; align-items: center; gap: 4px; min-height: 52px"><button class="ico" onClick="{{ back }}" aria-label="Back" style="margin-left: -12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 5.500 4 12l6.800 6.400M4.500 12c5-.4 10-.4 15.500.1"></path></svg></button><h1 style="font-size: 32px; flex: 1">Admin</h1><button class="b line" onClick="{{ signOut }}" style="min-height: 44px">Sign out</button></header>
+<div role="group" aria-label="Sections" style="display: flex; gap: 6px; background: #0b1730; padding: 5px; border-radius: 18px 14px 19px 13px; margin: 12px 0 8px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button class="b" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 8px; font-size: 16px; background: {{ t.bg }}">{{ t.label }}</button></sc-for></div>
+<p role="status" style="color: #e3a94c; font-weight: 600">{{ msg }}</p><div style="height: 10px"></div>
+
+<sc-if value="{{ team }}" hint-placeholder-val="{{ true }}">
+<section class="on-colour" aria-label="Team progress" style="background: #f2602a; border-radius: 24px 16px 26px 15px; padding: 18px 22px 20px; margin-bottom: 16px">
+<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><strong class="num" style="font-size: 44px; line-height: 1">{{ done }}</strong><span style="font-weight: 600; font-size: 18px">of {{ goal }} frames, {{ pct }}%</span></div>
+<div aria-hidden="true" style="height: 20px; margin-top: 14px; border-radius: 10px 7px 11px 7px; background: #fff7ec; border: 3px solid #05070d; overflow: hidden"><div style="height: 100%; width: {{ pct }}%; background: #14284f"></div></div>
+</section>
+<section class="card" aria-label="Skipped-frame check" style="padding: 18px 20px 20px; margin-bottom: 12px; display: grid; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h2 style="font-size: 23px; flex: 1 1 auto">Skipped-frame check</h2><span style="background: {{ fillChip }}; color: #05070d; font-weight: 600; font-size: 14px; padding: 2px 10px; border-radius: 9px 7px 10px 6px">{{ fillState }}</span></div>
+<div class="num" style="display: flex; gap: 28px; line-height: 1.2"><div><strong style="font-size: 26px">{{ fillWrong }}</strong><div style="font-size: 14px; color: #aebcd8">wrong so far</div></div><div><strong style="font-size: 26px">{{ fillDone }}</strong><div style="font-size: 14px; color: #aebcd8">random checks done</div></div></div>
+<div aria-hidden="true" style="position: relative; height: 40px"><div style="height: 14px; border-radius: 8px 6px 9px 5px; background: #2c4676; overflow: hidden"><div style="height: 100%; width: {{ fillBar }}%; background: {{ fillChip }}"></div></div><span style="position: absolute; left: 50%; top: -5px; width: 3px; height: 24px; margin-left: -1px; background: #fff7ec"></span><span style="position: absolute; left: 50%; top: 20px; width: 80px; margin-left: -40px; text-align: center; font-size: 14px; line-height: 20px">5% limit</span></div>
+<p style="color: #aebcd8; line-height: 1.35">{{ fillText }}</p>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px"><sc-for list="{{ helpers }}" as="h" hint-placeholder-count="5"><section class="card" style="padding: 16px 18px">
+<div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50% 44% 52% 46%; background: {{ h.color }}"></span><strong style="font-size: 20px; font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere">{{ h.nickname }}</strong><span style="background: {{ h.chip }}; color: {{ h.chipInk }}; font-weight: 600; font-size: 14px; padding: 2px 10px; border-radius: 9px 7px 10px 6px">{{ h.state }}</span></div>
+<div class="num" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 14px; line-height: 1.2"><div><strong style="font-size: 19px">{{ h.answers }}</strong><div style="font-size: 14px; color: #aebcd8">frames</div></div><div><strong style="font-size: 19px">{{ h.acc }}</strong><div style="font-size: 14px; color: #aebcd8">accuracy</div></div><div><strong style="font-size: 19px">{{ h.activeMinutes }}</strong><div style="font-size: 14px; color: #aebcd8">active min</div></div><div><strong style="font-size: 19px">{{ h.secs }}</strong><div style="font-size: 14px; color: #aebcd8">sec/frame</div></div></div>
+<div style="display: flex; gap: 8px"><button class="b" onClick="{{ h.toggle }}" style="flex: 1; min-height: 46px">{{ h.toggleText }}</button><button class="b line" onClick="{{ h.disable }}" style="flex: 1; min-height: 46px; padding: 0 10px">{{ h.disableText }}</button></div>
+</section></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ dispute }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start">
+<div style="display: grid; gap: 12px">
+<div ref="{{ zoomRef }}" onClick="{{ placeZoom }}" style="position: relative; height: 300px; border-radius: 20px 14px 22px 13px; overflow: hidden; background: #0b1730; cursor: crosshair">
+<img src="{{ img }}" alt="Close-up of the disagreement" draggable="false" style="position: absolute; left: 50%; top: 50%; width: 5760px; max-width: none; transform: translate({{ zx }}px, {{ zy }}px)">
+<sc-for list="{{ marks }}" as="m" hint-placeholder-count="2"><span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; transform: translate({{ m.x }}px, {{ m.y }}px); border: 4px solid {{ m.color }}; border-radius: {{ m.round }}; box-shadow: 0 0 0 2px #05070d, inset 0 0 0 2px #05070d; pointer-events: none"><span style="position: absolute; left: 12px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: {{ m.color }}; box-shadow: 0 0 0 1px #05070d"></span><span style="position: absolute; top: -29px; left: 50%; transform: translateX(-50%); padding: 0 6px; text-align: center; white-space: nowrap; font-weight: 700; font-size: 15px; line-height: 22px; background: {{ m.color }}; color: #05070d; border-radius: 6px">{{ m.letter }}</span></span></sc-for>
+</div>
+<div ref="{{ fullRef }}" onClick="{{ placeFull }}" style="position: relative; aspect-ratio: 16 / 9; border-radius: 16px 12px 17px 11px; overflow: hidden; cursor: crosshair"><img src="{{ img }}" alt="The whole picture" draggable="false" style="width: 100%; display: block"><span aria-hidden="true" style="position: absolute; left: {{ fx }}%; top: {{ fy }}%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 3px solid #fff7ec; border-radius: 8px; box-shadow: 0 0 0 2px #05070d; pointer-events: none"></span></div>
+</div>
+<div style="display: grid; gap: 10px">
+<sc-if value="{{ isHelpers }}" hint-placeholder-val="{{ true }}"><h2 style="font-size: 26px">Who's right?</h2><p style="color: #aebcd8">No two helpers agree on this one. Pick an answer, or tap the ball yourself in the close-up or the whole picture.</p></sc-if>
+<sc-if value="{{ isGolden }}" hint-placeholder-val="{{ false }}"><h2 style="font-size: 26px">Check your own answer</h2><p style="color: #aebcd8">{{ who }} agree with each other, but not with you. This golden picture counts for nobody until you decide. Then everyone's accuracy is worked out again.</p></sc-if>
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="3"><button class="b" onClick="{{ c.pick }}" style="justify-content: flex-start; text-align: left"><span aria-hidden="true" style="width: 24px; height: 24px; flex: none; border: 5px solid {{ c.color }}; border-radius: {{ c.round }}; transform: {{ c.turn }}"></span><span>{{ c.text }}</span></button></sc-for>
+<button class="b go" onClick="{{ chooseMine }}" disabled="{{ noMine }}">Use my new mark</button>
+<button class="b line" onClick="{{ chooseNone }}">Can't see it</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ settled }}" hint-placeholder-val="{{ false }}"><div class="on-colour" style="background: #e3a94c; border-radius: 24px 16px 26px 15px; padding: 24px; text-align: center"><img src="./art/flag.svg" alt="" style="width: 190px"><h2 style="font-size: 30px">Nothing left to settle</h2></div></sc-if>
+
+<sc-if value="{{ codes }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; align-items: start">
+<form onSubmit="{{ add }}" class="card" style="padding: 20px; display: grid; gap: 10px"><h2 style="font-size: 25px">Add a helper</h2><label for="nick">Nickname</label><input id="nick" class="field" value="{{ nick }}" onChange="{{ typeNick }}" maxlength="16" autocomplete="off" style="height: 52px; width: 100%; border: 2px solid #2c4676; background: #05070d; padding: 0 16px"><button type="submit" class="b go">Create their code</button>
+<sc-if value="{{ newCode }}" hint-placeholder-val="{{ false }}"><div class="on-colour" style="background: #9adcf8; border-radius: 16px 11px 17px 10px; padding: 14px 16px"><p style="font-weight: 500">Code for {{ newName }}</p><p style="font-size: 30px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; user-select: all">{{ newCode }}</p><p style="font-size: 15px">Send it to them privately. It opens the app as them.</p></div></sc-if></form>
+<section class="card" style="padding: 20px; display: grid; gap: 10px"><h2 style="font-size: 25px">Export answers</h2><p style="color: #aebcd8">Every answer so far in one JSON file, in pixels on the 1920 x 1080 picture.</p><button class="b" onClick="{{ exportAll }}">Download JSON</button></section>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["team","disputes","codes"],"default":"team"},"kind":{"editor":"enum","options":["helpers","golden"],"default":"helpers"},"go":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { tab: this.props.tab || 'team', helpers: [], board: null, list: null, fill: null, mine: null, center: null, nick: '', newCode: '', newName: '', msg: '', sure: null };
+  zoomRef = (el) => { this.zoomEl = el; };
+  fullRef = (el) => { this.fullEl = el; };
+  componentDidMount() { this.load(); }
+  async run(f) { try { this.setState({ msg: '' }); return await f(); } catch (e) { this.setState({ msg: "That didn't go through. Check the internet and try again." }); } }
+  load() { return this.run(async () => { const [o, b, list, fill] = await Promise.all([window.api.adminOverview(), window.api.getLeaderboard('all'), window.api.adminDisputes(), window.api.adminFillCheck()]); const top = this.props.kind; this.setState({ helpers: o.helpers, board: b, fill, list: top ? list.filter((d) => d.kind === top).concat(list.filter((d) => d.kind !== top)) : list }); }); }
+  status(id, st) { this.setState({ sure: null }); return this.run(async () => { await window.api.adminSetStatus(id, st); await this.load(); }); }
+  resolve(a) {
+    const d = this.state.list[0];
+    return this.run(async () => {
+      await window.api.adminResolve(d.frameId, { visible: a.visible, x: a.visible ? a.x : null, y: a.visible ? a.y : null });
+      this.setState({ mine: null, center: null }); await this.load();
+      if (d.kind === 'golden') this.setState({ msg: "Saved. Everyone's accuracy is worked out again." });
+    });
+  }
+  /* what is shown and offered: each helper's answer, or the owner's next to what the helpers agreed on */
+  options(d) {
+    const mean = (l) => (l.length ? { visible: true, x: Math.round((10 * l.reduce((n, a) => n + a.x, 0)) / l.length) / 10, y: Math.round((10 * l.reduce((n, a) => n + a.y, 0)) / l.length) / 10 } : { visible: false });
+    const looks = [{ color: '#9adcf8', round: '50%', turn: 'none' }, { color: '#e3a94c', round: '6px', turn: 'none' }, { color: '#fff7ec', round: '50% 0', turn: 'none' }];
+    if (d.kind === 'golden') {
+      const same = (a, b) => a.visible === b.visible && (!a.visible || Math.hypot(a.x - b.x, a.y - b.y) <= 10);
+      const group = d.answers.map((a) => d.answers.filter((b) => same(a, b))).sort((a, b) => b.length - a.length)[0], theirs = mean(group.filter((a) => a.visible)), o = d.ownerAnswer;
+      return { group, list: [{ ...o, ...looks[0], letter: 'Mine', text: 'Keep mine' + (o.visible ? '' : ": can't see it") }, { ...theirs, ...looks[1], letter: 'Theirs', text: 'Use theirs' + (theirs.visible ? '' : ": can't see it") }] };
+    }
+    return { group: d.answers, list: d.answers.map((a, i) => ({ ...a, ...looks[i % 3], letter: a.nickname, text: a.nickname + (a.visible ? "'s mark" : ": can't see it") })) };
+  }
+  mid(d) { if (this.state.center) return this.state.center; const v = this.options(d).list.filter((a) => a.visible); return v.length ? { x: v.reduce((n, a) => n + a.x, 0) / v.length, y: v.reduce((n, a) => n + a.y, 0) / v.length } : { x: 960, y: 540 }; }
+  place(e, zoom) {
+    const d = this.state.list[0], c = this.mid(d), r = (zoom ? this.zoomEl : this.fullEl).getBoundingClientRect();
+    const p = zoom ? { x: c.x + (e.clientX - r.left - r.width / 2) / 3, y: c.y + (e.clientY - r.top - r.height / 2) / 3 } : { x: ((e.clientX - r.left) / r.width) * 1920, y: ((e.clientY - r.top) / r.height) * 1080 };
+    p.x = Math.round(Math.max(0, Math.min(1920, p.x)) * 10) / 10; p.y = Math.round(Math.max(0, Math.min(1080, p.y)) * 10) / 10;
+    this.setState({ mine: p, center: zoom ? c : p });
+  }
+  exportAll() {
+    this.run(async () => {
+      let d = await window.api.adminExport();
+      if (!(d instanceof Blob)) d = new Blob([typeof d === 'string' ? d : JSON.stringify(d, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(d); a.download = 'ball-spotter-answers.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000); this.setState({ msg: 'Export ready.' });
+    });
+  }
+  renderVals() {
+    const s = this.state, b = s.board, d = s.list && s.list[0], n = s.list ? s.list.length : 0, c = d ? this.mid(d) : { x: 0, y: 0 }, Z = 3;
+    const opt = d ? this.options(d) : { list: [], group: [] }, f = s.fill, share = f && f.checked ? (100 * f.wrong) / f.checked : null, over = share != null && share > 5;
+    const names3 = opt.group.map((a) => a.nickname), who = names3.length > 1 ? names3.slice(0, -1).join(', ') + ' and ' + names3[names3.length - 1] : names3[0] || '';
+    const go = (v) => () => this.props.go && this.props.go(v);
+    const names = { ok: 'Active', warmup: 'Warming up', paused: 'Paused', disabled: 'Code off' }, chip = { ok: '#9adcf8', warmup: '#fff7ec', paused: '#e3a94c', disabled: '#2c4676' };
+    return {
+      msg: s.msg, back: go('label'), signOut: go('signout'), team: s.tab === 'team', dispute: s.tab === 'disputes' && !!d, settled: s.tab === 'disputes' && !!s.list && !d, codes: s.tab === 'codes',
+      tabs: [['team', 'Team'], ['disputes', 'Disagreements' + (n ? ' ' + n : '')], ['codes', 'Codes']].map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', bg: s.tab === k ? '#2c4676' : 'transparent', pick: () => this.setState({ tab: k, msg: '' }) })),
+      done: b ? b.teamDone.toLocaleString('en') : '–', goal: b ? b.teamGoal.toLocaleString('en') : '–', pct: b ? Math.round((100 * b.teamDone) / b.teamGoal) : 0,
+      helpers: s.helpers.map((h) => { const off = h.status === 'disabled', p = h.status === 'paused', sure = s.sure === h.helperId; return { ...h, color: h.color || '#e3a94c', acc: h.accuracy == null ? '–' : (Math.floor(h.accuracy * 1000) / 10).toFixed(1) + '%', secs: h.secondsPerFrame || '–', state: names[h.status], chip: chip[h.status], chipInk: off ? '#fff7ec' : '#05070d',
+        toggleText: p || off ? 'Resume' : 'Pause', toggle: () => this.status(h.helperId, p || off ? 'ok' : 'paused'), disableText: off ? 'Code is off' : sure ? 'Tap to turn off' : 'Turn off code', disable: () => { if (!off) sure ? this.status(h.helperId, 'disabled') : this.setState({ sure: h.helperId }); } }; }),
+      zoomRef: this.zoomRef, fullRef: this.fullRef, placeZoom: (e) => this.place(e, true), placeFull: (e) => this.place(e, false),
+      img: d ? d.imageUrl : '', zx: -c.x * Z, zy: -c.y * Z, fx: (c.x / 1920) * 100, fy: (c.y / 1080) * 100,
+      marks: opt.list.concat(s.mine ? [{ ...s.mine, visible: true, letter: 'New', color: '#f2602a', round: '50% 50% 50% 0' }] : []).filter((a) => a.visible).map((a) => ({ letter: a.letter, color: a.color, round: a.round, x: (a.x - c.x) * Z, y: (a.y - c.y) * Z })),
+      isHelpers: !!d && d.kind !== 'golden', isGolden: !!d && d.kind === 'golden', who, choices: opt.list.map((a) => ({ text: a.text, color: a.color, round: a.round, turn: a.turn, pick: () => this.resolve(a) })),
+      fillWrong: share == null ? '–' : share.toFixed(1) + '%', fillDone: f ? f.checked + ' of ' + f.goal : '–', fillBar: share == null ? 0 : Math.min(100, share * 10), fillChip: over ? '#f2602a' : share == null ? '#fff7ec' : '#9adcf8', fillState: over ? 'On hold' : share == null ? 'No checks yet' : 'Within the limit',
+      fillText: over ? "Too many filled-in spots are wrong. They won't be used for training until you have looked at them." : 'Helpers check 1 in 10 of the skipped frames a script filled in. If more than 5% are wrong, none are used for training until you have looked at them.',
+      chooseMine: () => this.resolve({ visible: true, ...s.mine }), noMine: !s.mine, chooseNone: () => this.resolve({ visible: false, x: null, y: null }),
+      nick: s.nick, typeNick: (e) => this.setState({ nick: e.target.value }), newCode: s.newCode, newName: s.newName,
+      add: (e) => { e.preventDefault(); const name = s.nick.trim(); if (!name) return this.setState({ msg: 'Give them a nickname first.' }); this.run(async () => { const r = await window.api.adminAddHelper(name); await this.load(); this.setState({ newCode: r.code, newName: name, nick: '' }); }); },
+      exportAll: () => this.exportAll(),
+    };
+  }
+}
+</script>
+</body>
+</html>
