@@ -35,7 +35,8 @@ html, body { margin: 0; background: var(--night); }
 svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* labelling screen: portrait phone, sideways phone, laptop */
-.label { height: 100vh; height: 100dvh; overflow: hidden; container-type: size; outline: none; }
+/* nothing here can be selected: a selected photo makes the browser drag a copy of it instead of moving the magnifier */
+.label { height: 100vh; height: 100dvh; overflow: hidden; container-type: size; outline: none; -webkit-user-select: none; user-select: none; }
 .label:focus-visible { outline: none; }
 .lab { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px auto minmax(0, 1fr) auto; }
 .pic { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: var(--navy); cursor: crosshair; touch-action: manipulation; }
