@@ -52,7 +52,7 @@ class Component extends DCLogic {
     const { data: d, range, msg } = this.state, mine = this.props.me && this.props.me.helperId, on = '#2c4676', off = 'transparent';
     return { msg, back: () => this.props.go && this.props.go('label'), done: d ? d.teamDone.toLocaleString('en') : '–', goal: d ? d.teamGoal.toLocaleString('en') : '–', pct: d ? Math.round((100 * d.teamDone) / d.teamGoal) : 0,
       isWeek: range === 'week' ? 'true' : 'false', isAll: range === 'all' ? 'true' : 'false', weekBg: range === 'week' ? on : off, allBg: range === 'all' ? on : off, pickWeek: () => this.load('week'), pickAll: () => this.load('all'),
-      rows: (d ? d.rows : []).map((r, i) => { const me = mine ? r.helperId === mine : r.me; return { rank: i + 1, name: me ? r.nickname + ' (you)' : r.nickname, color: r.color, points: r.points, accepted: r.accepted, acc: (Math.floor(r.accuracy * 1000) / 10).toFixed(1) + '%', streak: r.streak, bg: me ? '#14284f' : 'transparent', weight: me ? 700 : 500 }; }) };
+      rows: (d ? d.rows : []).map((r, i) => { const me = mine ? r.helperId === mine : r.me; return { rank: i + 1, name: me ? r.nickname + ' (you)' : r.nickname, color: r.color, points: r.points, accepted: r.accepted, acc: r.accuracy == null ? '–' : (Math.floor(r.accuracy * 1000) / 10).toFixed(1) + '%', streak: r.streak, bg: me ? '#14284f' : 'transparent', weight: me ? 700 : 500 }; }) };
   }
 }
 </script>
