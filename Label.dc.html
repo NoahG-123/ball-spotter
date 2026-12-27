@@ -148,7 +148,9 @@ class Component extends DCLogic {
   after(e) { if (e && e.detail > 0) this.focus(); }
   size() { if (this.pic) { const w = this.pic.getBoundingClientRect().width; if (w) { const base = Math.max((4 * w) / 1920, 1.6); if (base !== this.state.base) this.setState({ base }); } } }
   frame() { return this.mode() === 'real' ? this.s && this.s.frames[0] : this.state.practice[Math.min(this.state.results.length - (this.state.fb ? 1 : 0), this.state.practice.length - 1)]; }
-  mark() { const f = this.frame(); return (this.mode() === 'still' || (this.props.open && this.mode() === 'practice')) && !this.state.m ? (this.props.open && f && f.answer.visible ? f.answer : null) : this.state.m; }
+  mark() { const f = this.frame(); return (this.mode() === 'still' || (this.props.open && this.mode() === 'practice')) && !this.state.m ? (this.props.open && f && f.answer.visible ? f.answer : null) : this.state.m || (this.mode() === 'real' && f && f.was && f.was.visible ? { x: f.was.x, y: f.was.y } : null); }
+  /* a picture that came back through Undo shows its old mark; without a mark, say so */
+  wasHidden() { const f = this.frame(); if (f && f.was && !f.was.visible) this.say("You pressed Can't see it here"); }
   scale() { return this.state.base * this.state.zoom; }
   clamp(x, y) { return { x: Math.max(0, Math.min(1920, x)), y: Math.max(0, Math.min(1080, y)) }; }
   move(dx, dy) { const m = this.mark() || { x: 960, y: 540 }; this.setState({ m: this.clamp(m.x + dx, m.y + dy) }); }
@@ -184,6 +186,7 @@ class Component extends DCLogic {
     const activeMs = this.active; this.active = 0;
     this.s.confirm({ ...a, activeMs, device: matchMedia('(pointer: coarse)').matches ? 'phone' : 'laptop' });
     this.setState((s) => ({ m: null, zoom: 1, tick: s.tick + 1, pop: visible ? a : null }));
+    this.wasHidden();
     if (this.s.done % 10 === 0) this.say(this.s.done + ' done. Steady hands!');
   }
   judge(f, a) {
@@ -220,7 +223,7 @@ class Component extends DCLogic {
   async undo(e) {
     this.act(); this.after(e); this.stopClip();
     const a = await this.s.undo();
-    if (a) this.setState({ m: a.visible ? { x: a.x, y: a.y } : null, failed: false, pop: null });
+    if (a) { this.setState({ m: null, zoom: 1, failed: false, pop: null }); this.wasHidden(); }
     else this.say("That one can't be undone right now");
   }
   keys(e) {

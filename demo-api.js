@@ -27,7 +27,6 @@
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
   let me = db.helpers.find((h) => h.code === 'SPIKE7') || db.helpers[0];
   const tasks = new Map(), log = [];
-  let lastSent = null;
 
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
   const state = (h) => h.status === 'paused' ? 'paused' : (h.checks || []).length < 20 ? 'warmup' : 'ok';
@@ -84,7 +83,6 @@
           if (t.check) (me.checks = me.checks || []).push(t.visible === visible && (!visible || Math.hypot(t.x - x, t.y - y) <= 10) ? 1 : 0);
         }
         log.push({ helperId: me.helperId, taskId, visible, x, y, activeMs });
-        lastSent = taskId;
         /* accuracy and pauses move only every 10 answers, so a change never points at one picture */
         if (me.answers % 10 === 0) {
           const c = (me.checks = (me.checks || []).slice(-40));
@@ -97,8 +95,8 @@
     async undo(taskId) {
       alive();
       const t = tasks.get(taskId);
-      if (taskId !== lastSent || !t) return wait({ ok: false });
-      t.sent = false; lastSent = null; log.pop(); me.today--; me.answers--; me.checking = Math.max(0, me.checking - 1); if (t.check) me.checks.pop(); save();
+      if (!t || !log.length || log[log.length - 1].taskId !== taskId) return wait({ ok: false });
+      t.sent = false; log.pop(); me.today--; me.answers--; me.checking = Math.max(0, me.checking - 1); if (t.check) me.checks.pop(); save();
       return wait({ ok: true });
     },
     async getLeaderboard(range) {
