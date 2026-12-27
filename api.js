@@ -23,7 +23,11 @@
   window.api = {
     async login(c) {
       const before = code; code = String(c).trim().toUpperCase();
-      try { const me = await call('login'); helperId = me.helperId; held = new Set(); return me; } catch (e) { code = before; throw e; }
+      try { const me = await call('login'); helperId = me.helperId; held = new Set();
+        /* real pictures for the tutorial: never in this public folder, only sent after signing in */
+        me.examples = Object.fromEntries(Object.entries(me.examples || {}).map(([k, id]) => [k, img(id)]));
+        if (!me.tutorialDone) Object.values(me.examples).forEach((u) => { new Image().src = u; });
+        return me; } catch (e) { code = before; throw e; }
     },
     finishTutorial: () => call('finishTutorial'),
     /* practice pictures are drawings, so they can be made here; the server still checks the result */

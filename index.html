@@ -26,8 +26,8 @@
 <sc-if value="{{ v_boot }}" hint-placeholder-val="{{ false }}"><dc-import name="State" kind="loading" hint-size="100%,100vh"></dc-import></sc-if>
 <sc-if value="{{ v_bootfail }}" hint-placeholder-val="{{ false }}"><dc-import name="State" kind="offline" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
 <sc-if value="{{ v_login }}" hint-placeholder-val="{{ true }}"><dc-import name="Login" on-login="{{ onLogin }}" hint-size="100%,100vh"></dc-import></sc-if>
-<sc-if value="{{ v_first }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" on-done="{{ toPractice }}" hint-size="100%,100vh"></dc-import></sc-if>
-<sc-if value="{{ v_replay }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" replay="{{ true }}" on-done="{{ home }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_first }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" examples="{{ examples }}" on-done="{{ toPractice }}" hint-size="100%,100vh"></dc-import></sc-if>
+<sc-if value="{{ v_replay }}" hint-placeholder-val="{{ false }}"><dc-import name="Tutorial" examples="{{ examples }}" replay="{{ true }}" on-done="{{ home }}" hint-size="100%,100vh"></dc-import></sc-if>
 <sc-if value="{{ v_practice5 }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" mode="practice" live="{{ true }}" count="5" need="4" on-practice="{{ passedFirst }}" hint-size="100%,100vh"></dc-import></sc-if>
 <sc-if value="{{ v_practice10 }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" mode="practice" live="{{ true }}" count="10" need="9" on-practice="{{ passedPause }}" hint-size="100%,100vh"></dc-import></sc-if>
 <sc-if value="{{ v_label }}" hint-placeholder-val="{{ false }}"><dc-import name="Label" live="{{ true }}" session="{{ session }}" is-admin="{{ isAdmin }}" go="{{ go }}" hint-size="100%,100vh"></dc-import></sc-if>
@@ -88,7 +88,7 @@ class Component extends DCLogic {
   renderVals() {
     const { view, me } = this.state, s = this.session, sv = s ? s.view() : 'loading', out = {};
     ['boot', 'bootfail', 'login', 'first', 'replay', 'practice5', 'practice10', 'paused', 'board', 'stats', 'admin'].forEach((k) => { out['v_' + k] = view === k; });
-    return { ...out, v_label: view === 'label' && sv === 'work', v_state: view === 'label' && sv !== 'work', kind: sv, canUndo: !!(s && s.last), session: s, me, isAdmin: !!(me && me.isAdmin), needsAdmin: !!(this.paused && this.paused.needsAdmin),
+    return { ...out, v_label: view === 'label' && sv === 'work', v_state: view === 'label' && sv !== 'work', kind: sv, canUndo: !!(s && s.last), session: s, me, examples: (me && me.examples) || null, isAdmin: !!(me && me.isAdmin), needsAdmin: !!(this.paused && this.paused.needsAdmin),
       go: (this._go = this._go || ((v) => this.go(v))), onLogin: (m, c) => this.enter(m, c), toPractice: () => this.show('practice5'), home: () => this.home(), passedFirst: () => this.passedFirst(), passedPause: (r) => this.passedPause(r) };
   }
 }
