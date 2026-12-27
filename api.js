@@ -50,6 +50,7 @@
     adminResolve: (frameId, a) => call('adminResolve', { frameId, ...a }),
     adminFillCheck: () => call('adminFillCheck'),
     adminSetStatus: (id, status) => call('adminSetStatus', { helperId: id, status }),
+    adminRemoveHelper: (id) => call('adminRemoveHelper', { helperId: id }),
     adminAddHelper: (nickname) => call('adminAddHelper', { nickname }),
     adminExport: async () => new Blob([JSON.stringify(await call('adminExport'), null, 2)], { type: 'application/json' }),
   };

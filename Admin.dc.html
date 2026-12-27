@@ -37,6 +37,7 @@
 <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50% 44% 52% 46%; background: {{ h.color }}"></span><strong style="font-size: 20px; font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere">{{ h.nickname }}</strong><span style="background: {{ h.chip }}; color: {{ h.chipInk }}; font-weight: 600; font-size: 14px; padding: 2px 10px; border-radius: 9px 7px 10px 6px">{{ h.state }}</span></div>
 <div class="num" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 14px; line-height: 1.2"><div><strong style="font-size: 19px">{{ h.answers }}</strong><div style="font-size: 14px; color: #aebcd8">frames</div></div><div><strong style="font-size: 19px">{{ h.acc }}</strong><div style="font-size: 14px; color: #aebcd8">accuracy</div></div><div><strong style="font-size: 19px">{{ h.activeMinutes }}</strong><div style="font-size: 14px; color: #aebcd8">active min</div></div><div><strong style="font-size: 19px">{{ h.secs }}</strong><div style="font-size: 14px; color: #aebcd8">sec/frame</div></div></div>
 <div style="display: flex; gap: 8px"><button class="b" onClick="{{ h.toggle }}" style="flex: 1; min-height: 46px">{{ h.toggleText }}</button><button class="b line" onClick="{{ h.disable }}" style="flex: 1; min-height: 46px; padding: 0 10px">{{ h.disableText }}</button></div>
+<button class="b line" onClick="{{ h.remove }}" style="width: 100%; min-height: 46px; margin-top: 8px; padding: 0 10px; color: {{ h.removeInk }}">{{ h.removeText }}</button>
 </section></sc-for></div>
 </sc-if>
 
@@ -79,6 +80,10 @@ class Component extends DCLogic {
   async run(f) { try { this.setState({ msg: '' }); return await f(); } catch (e) { this.setState({ msg: "That didn't go through. Check the internet and try again." }); } }
   load() { return this.run(async () => { const [o, b, list, fill] = await Promise.all([window.api.adminOverview(), window.api.getLeaderboard('all'), window.api.adminDisputes(), window.api.adminFillCheck()]); const top = this.props.kind; this.setState({ helpers: o.helpers, board: b, fill, list: top ? list.filter((d) => d.kind === top).concat(list.filter((d) => d.kind !== top)) : list }); }); }
   status(id, st) { this.setState({ sure: null }); return this.run(async () => { await window.api.adminSetStatus(id, st); await this.load(); }); }
+  remove(h) {
+    this.setState({ sure: null });
+    return this.run(async () => { await window.api.adminRemoveHelper(h.helperId); await this.load(); this.setState({ msg: h.nickname + ' was removed.' }); });
+  }
   resolve(a) {
     const d = this.state.list[0];
     return this.run(async () => {
@@ -123,8 +128,10 @@ class Component extends DCLogic {
       msg: s.msg, back: go('label'), signOut: go('signout'), team: s.tab === 'team', dispute: s.tab === 'disputes' && !!d, settled: s.tab === 'disputes' && !!s.list && !d, codes: s.tab === 'codes',
       tabs: [['team', 'Team'], ['disputes', 'Disagreements' + (n ? ' ' + n : '')], ['codes', 'Codes']].map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', bg: s.tab === k ? '#2c4676' : 'transparent', pick: () => this.setState({ tab: k, msg: '' }) })),
       done: b ? b.teamDone.toLocaleString('en') : '–', goal: b ? b.teamGoal.toLocaleString('en') : '–', pct: b ? Math.round((100 * b.teamDone) / b.teamGoal) : 0,
-      helpers: s.helpers.map((h) => { const off = h.status === 'disabled', p = h.status === 'paused', sure = s.sure === h.helperId; return { ...h, color: h.color || '#e3a94c', acc: h.accuracy == null ? '–' : (Math.floor(h.accuracy * 1000) / 10).toFixed(1) + '%', secs: h.secondsPerFrame || '–', state: names[h.status], chip: chip[h.status], chipInk: off ? '#fff7ec' : '#05070d',
-        toggleText: p || off ? 'Resume' : 'Pause', toggle: () => this.status(h.helperId, p || off ? 'ok' : 'paused'), disableText: off ? 'Code is off' : sure ? 'Tap to turn off' : 'Turn off code', disable: () => { if (!off) sure ? this.status(h.helperId, 'disabled') : this.setState({ sure: h.helperId }); } }; }),
+      helpers: s.helpers.map((h) => { const off = h.status === 'disabled', p = h.status === 'paused', sure = s.sure === h.helperId, gone = s.sure === 'remove ' + h.helperId; return { ...h, color: h.color || '#e3a94c', acc: h.accuracy == null ? '–' : (Math.floor(h.accuracy * 1000) / 10).toFixed(1) + '%', secs: h.secondsPerFrame || '–', state: names[h.status], chip: chip[h.status], chipInk: off ? '#fff7ec' : '#05070d',
+        toggleText: p || off ? 'Resume' : 'Pause', toggle: () => this.status(h.helperId, p || off ? 'ok' : 'paused'), disableText: off ? 'Code is off' : sure ? 'Tap to turn off' : 'Turn off code', disable: () => { if (!off) sure ? this.status(h.helperId, 'disabled') : this.setState({ sure: h.helperId }); },
+        removeText: !gone ? 'Remove' : h.answers ? 'Tap to delete them and their ' + h.answers.toLocaleString('en') + (h.answers === 1 ? ' answer' : ' answers') + ' for good' : 'Tap to delete them for good', removeInk: gone ? '#ff9c78' : 'inherit',
+        remove: () => (gone ? this.remove(h) : this.setState({ sure: 'remove ' + h.helperId })) }; }),
       zoomRef: this.zoomRef, fullRef: this.fullRef, placeZoom: (e) => this.place(e, true), placeFull: (e) => this.place(e, false),
       img: d ? d.imageUrl : '', zx: -c.x * Z, zy: -c.y * Z, fx: (c.x / 1920) * 100, fy: (c.y / 1080) * 100,
       marks: opt.list.concat(s.mine ? [{ ...s.mine, visible: true, letter: 'New', color: '#f2602a', round: '50% 50% 50% 0' }] : []).filter((a) => a.visible).map((a) => ({ letter: a.letter, color: a.color, round: a.round, x: (a.x - c.x) * Z, y: (a.y - c.y) * Z })),

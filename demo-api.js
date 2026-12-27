@@ -144,6 +144,7 @@
     },
     async adminFillCheck() { online(); return wait({ ...db.fill }); },
     async adminSetStatus(helperId, status) { online(); const h = db.helpers.find((x) => x.helperId === helperId); if (h.status === 'paused' && status === 'ok') { h.checks = []; h.pauses = 0; } h.status = status; save(); return wait({ ok: true }); },
+    async adminRemoveHelper(helperId) { online(); if (!db.helpers.some((x) => x.helperId === helperId && !x.isAdmin)) throw fail('REJECTED'); db.helpers = db.helpers.filter((x) => x.helperId !== helperId); save(); return wait({ ok: true }); },
     async adminAddHelper(nickname) {
       online();
       const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => abc[n % 32]).join('');
